@@ -4,7 +4,7 @@ import os
 
 from reversi import reversi
 from greedy import choose_move as greedy_move
-
+from AI_logicv2 import miniMax
 
 def select_move(game, turn, strategy):
     legal_moves = game.legal_moves(turn)
@@ -23,6 +23,17 @@ def select_move(game, turn, strategy):
             return random.choice(legal_moves)
 
         return greedy_move(game.board, turn, None)
+
+    if strategy == "minimax":
+
+        # Random exploration for diverse games
+        if random.random() < 0.25:
+            return random.choice(legal_moves)
+
+        agent = miniMax(turn, None)
+        agent.maxDepth = 2
+
+        return agent.chooseMove(game.board, turn)
 
     raise ValueError("Unknown strategy")
 
@@ -127,9 +138,52 @@ def generate_dataset(num_games):
     print("Maximum label:", y.max())
     print("Mean label:", y.mean())
 
+def generate_stronger_dataset(num_games):
+
+    all_boards = []
+    all_labels = []
+    all_game_ids = []
+
+    for i in range(num_games):
+
+        # Alternate which color minimax plays
+        if i % 2 == 0:
+            white, black = "minimax", "greedy"
+        else:
+            white, black = "greedy", "minimax"
+
+        boards, labels = play_game(white, black)
+
+        all_boards.extend(boards)
+        all_labels.extend(labels)
+        all_game_ids.extend([5500 + i] * len(boards))
+
+        print(f"Completed {i + 1}/{num_games} games")
+
+    X = np.array(all_boards, dtype=np.float32)
+    y = np.array(all_labels, dtype=np.float32)
+    game_ids = np.array(all_game_ids)
+
+    os.makedirs("training_data", exist_ok=True)
+
+    np.savez_compressed(
+        "training_data/reversi_improved.npz",
+        X=X,
+        y=y,
+        game_ids=game_ids
+    )
+
+    print("\nStronger dataset generation complete!")
+    print("Board shape:", X.shape)
+    print("Label shape:", y.shape)
+    print("Minimum label:", y.min())
+    print("Maximum label:", y.max())
+    print("Mean label:", y.mean())
+
 
 if __name__ == "__main__":
-    random.seed(42)
-    np.random.seed(42)
+    random.seed(44)
+    np.random.seed(44)
 
-    generate_dataset(5000)
+    print("Starting improved minimax data generation...")
+    generate_stronger_dataset(500)
