@@ -1,0 +1,2 @@
+Our minimax implementation lives in /AI_logic.py
+to test against greedy run: python local_match.py AI_logic.py greedy.py --games 3 --time-limit 5
