@@ -1,13 +1,17 @@
 #Zijie Zhang, Sep.24/2023
 """Play two AI files against each other on this machine, without the arena. Handy for testing.
 
-    python local_match.py AI_logic.py my_bot.py            # one game, first file plays white
-    python local_match.py AI_logic.py my_bot.py --games 10 # colours alternate every game
+    python tools/local_match.py AI_logic.py my_bot.py            # one game, first file plays white
+    python tools/local_match.py AI_logic.py my_bot.py --games 10 # colours alternate every game
 """
 
 import argparse
 import importlib.util
 import time
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
@@ -15,6 +19,12 @@ from reversi import reversi
 
 
 def load_player(path):
+    if not Path(path).is_file():
+        root = Path(__file__).resolve().parents[1]
+        candidate = root / path
+        if not candidate.is_file() and Path(path).name == path:
+            candidate = root / 'ai' / path
+        path = str(candidate)
     spec = importlib.util.spec_from_file_location(f'ai_{abs(hash(path))}', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -1,2 +1,2 @@
-Our minimax implementation lives in /AI_logic.py
-to test against greedy run: python local_match.py AI_logic.py greedy.py --games 3 --time-limit 5
+Our second reversi ai implementation lives in ai/hybrid.py
+to test against greedy run: python local_match.py ai/hybrid.py greedy.py --games 3 --time-limit 5

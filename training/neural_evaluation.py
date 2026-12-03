@@ -1,14 +1,18 @@
 from pathlib import Path
+from functools import lru_cache
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 import torch
 
-from model import ReversiValueNetwork
+from training.model import ReversiValueNetwork, ReversiValueNetworkV4
 
 
 torch.set_num_threads(1)
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class NeuralEvaluator:
@@ -20,7 +24,7 @@ class NeuralEvaluator:
             / f"reversi_model_{version}.pt"
         )
 
-        self.model = ReversiValueNetwork()
+        self.model = ReversiValueNetworkV4() if version == "v4" else ReversiValueNetwork()
 
         self.model.load_state_dict(
             torch.load(
@@ -48,6 +52,17 @@ class NeuralEvaluator:
 
         # Convert normalized prediction to piece differential
         return prediction.item() * 64.0
+
+
+@lru_cache(maxsize=4)
+def load_evaluator(version):
+    """Share each FP32 model between players and warm it before move timing."""
+    neural = NeuralEvaluator(version)
+    board = np.zeros((8, 8), dtype=np.float32)
+    board[3, 3] = board[4, 4] = 1
+    board[3, 4] = board[4, 3] = -1
+    neural.evaluate(board, 1)
+    return neural
 
 
 if __name__ == "__main__":

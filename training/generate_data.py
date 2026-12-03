@@ -1,10 +1,15 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import numpy as np
 import random
 import os
 
 from reversi import reversi
-from greedy import choose_move as greedy_move
-from AI_logic_v1 import miniMax
+from ai.greedy import choose_move as greedy_move
+from ai.AI_logicv2 import miniMax
 
 def select_move(game, turn, strategy):
     legal_moves = game.legal_moves(turn)
@@ -25,8 +30,9 @@ def select_move(game, turn, strategy):
         return greedy_move(game.board, turn, None)
 
     if strategy == "minimax":
+
         # Random exploration for diverse games
-        if random.random() < 0.10:
+        if random.random() < 0.25:
             return random.choice(legal_moves)
 
         agent = miniMax(turn, None)
@@ -155,7 +161,7 @@ def generate_stronger_dataset(num_games):
 
         all_boards.extend(boards)
         all_labels.extend(labels)
-        all_game_ids.extend([5000 + i] * len(boards))
+        all_game_ids.extend([5500 + i] * len(boards))
 
         print(f"Completed {i + 1}/{num_games} games")
 
@@ -166,7 +172,7 @@ def generate_stronger_dataset(num_games):
     os.makedirs("training_data", exist_ok=True)
 
     np.savez_compressed(
-        "training_data/reversi_stronger.npz",
+        "training_data/reversi_improved.npz",
         X=X,
         y=y,
         game_ids=game_ids
@@ -181,8 +187,8 @@ def generate_stronger_dataset(num_games):
 
 
 if __name__ == "__main__":
-    random.seed(43)
-    np.random.seed(43)
+    random.seed(44)
+    np.random.seed(44)
 
-    print("Starting minimax training data generation...")
+    print("Starting improved minimax data generation...")
     generate_stronger_dataset(500)
